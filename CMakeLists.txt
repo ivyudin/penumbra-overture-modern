@@ -25,6 +25,8 @@ file(GLOB_RECURSE HPL_SOURCES CONFIGURE_DEPENDS
 list(FILTER HPL_SOURCES EXCLUDE REGEX "[/\\\\]impl[/\\\\][Pp]latform[/\\\\]posix\\.cpp$")
 file(GLOB GAME_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/game/*.cpp")
 file(GLOB OAL_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/oalwrapper/sources/*.cpp")
+file(GLOB ANGELSCRIPT_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/angelscript/source/*.cpp")
 list(LENGTH HPL_SOURCES HPL_SOURCE_COUNT)
 list(LENGTH GAME_SOURCES GAME_SOURCE_COUNT)
 list(LENGTH OAL_SOURCES OAL_SOURCE_COUNT)
@@ -34,6 +36,7 @@ endif()
 
 add_library(oalwrapper STATIC ${OAL_SOURCES})
 add_library(hpl1 STATIC ${HPL_SOURCES})
+add_library(angelscript STATIC ${ANGELSCRIPT_SOURCES})
 add_executable(PenumbraOverture WIN32 ${GAME_SOURCES})
 set_target_properties(PenumbraOverture PROPERTIES OUTPUT_NAME Penumbra)
 
@@ -51,22 +54,32 @@ foreach(target IN ITEMS oalwrapper hpl1 PenumbraOverture)
         "${CMAKE_CURRENT_SOURCE_DIR}/oalwrapper/include")
 endforeach()
 
-target_include_directories(hpl1 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/engine/include")
+target_compile_definitions(angelscript PRIVATE ANGELSCRIPT_EXPORT)
+target_compile_options(angelscript PRIVATE
+    /W3 /sdl- /permissive-
+    $<$<CONFIG:Release>:/Gy- /Oi- /GL->)
+target_include_directories(angelscript
+    PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/angelscript/include"
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/angelscript/source")
+
+target_include_directories(hpl1 PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/engine/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/angelscript/include")
 target_include_directories(PenumbraOverture PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/engine/include"
-    "${CMAKE_CURRENT_SOURCE_DIR}/game")
+    "${CMAKE_CURRENT_SOURCE_DIR}/game"
+    "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/angelscript/include")
 
 # Legacy headers and sources use #pragma comment(lib, ...), so retain the SDK
 # search directory for their import libraries as well as explicit link inputs.
 target_link_directories(PenumbraOverture PRIVATE "${PENUMBRA_DEPS_DIR}/Libraries")
 target_link_libraries(PenumbraOverture PRIVATE
-    hpl1 oalwrapper
+    hpl1 oalwrapper angelscript
     "${PENUMBRA_DEPS_DIR}/Libraries/SDL.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/SDLmain.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/SDL_image.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/SDL_ttf.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/newton.lib"
-    "${PENUMBRA_DEPS_DIR}/Libraries/angelscript.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/cg.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/cgGL.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/glaux.lib"
