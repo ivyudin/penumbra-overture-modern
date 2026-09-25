@@ -1,0 +1,3 @@
+# Keep official archive bytes unchanged, including LF line endings, on Windows.
+include/SDL/** -text
+LICENSE-* -text
