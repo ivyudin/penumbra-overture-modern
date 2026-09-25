@@ -12,6 +12,13 @@ if(NOT IS_DIRECTORY "${PENUMBRA_DEPS_DIR}/Include" OR NOT IS_DIRECTORY "${PENUMB
     message(FATAL_ERROR "PENUMBRA_DEPS_DIR must contain both Include and Libraries: ${PENUMBRA_DEPS_DIR}")
 endif()
 
+set(PENUMBRA_SDL_IMPORT_DIR "" CACHE PATH "Directory containing SDL, SDL_image and SDL_ttf import libraries generated from the player's DLLs")
+foreach(sdl_library IN ITEMS SDL SDL_image SDL_ttf)
+    if(NOT EXISTS "${PENUMBRA_SDL_IMPORT_DIR}/${sdl_library}.lib")
+        message(FATAL_ERROR "PENUMBRA_SDL_IMPORT_DIR must contain ${sdl_library}.lib generated from the player's DLLs: ${PENUMBRA_SDL_IMPORT_DIR}")
+    endif()
+endforeach()
+
 # The original Windows project uses the compiler's default dialect (C++14 on MSVC).
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -49,8 +56,9 @@ foreach(target IN ITEMS oalwrapper hpl1 PenumbraOverture)
         $<$<CONFIG:Release>:/Gy- /Oi- /GL->)
     set_target_properties(${target} PROPERTIES VS_GLOBAL_CharacterSet MultiByte)
     target_include_directories(${target} PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/sdl/include"
+        "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/sdl/include/SDL"
         "${PENUMBRA_DEPS_DIR}/Include"
-        "${PENUMBRA_DEPS_DIR}/Include/SDL"
         "${CMAKE_CURRENT_SOURCE_DIR}/oalwrapper/include")
 endforeach()
 
@@ -77,9 +85,9 @@ target_include_directories(PenumbraOverture PRIVATE
 target_link_directories(PenumbraOverture PRIVATE "${PENUMBRA_DEPS_DIR}/Libraries")
 target_link_libraries(PenumbraOverture PRIVATE
     hpl1 oalwrapper angelscript
-    "${PENUMBRA_DEPS_DIR}/Libraries/SDL.lib"
-    "${PENUMBRA_DEPS_DIR}/Libraries/SDL_image.lib"
-    "${PENUMBRA_DEPS_DIR}/Libraries/SDL_ttf.lib"
+    "${PENUMBRA_SDL_IMPORT_DIR}/SDL.lib"
+    "${PENUMBRA_SDL_IMPORT_DIR}/SDL_image.lib"
+    "${PENUMBRA_SDL_IMPORT_DIR}/SDL_ttf.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/newton.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/cg.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/cgGL.lib"
