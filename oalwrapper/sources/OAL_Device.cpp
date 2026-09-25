@@ -97,6 +97,14 @@ bool cOAL_Device::Init( cOAL_Init_Params& acParams )
 	else
 		mpDevice = alcOpenDevice( acParams.msDeviceName.c_str() );
 
+	if(mpDevice == NULL && !acParams.msDeviceName.empty())
+	{
+		LogMsg("",eOAL_LogVerbose_Low, eOAL_LogMsg_Error,
+			"Could not open device '%s'; trying the system default device\n",
+			acParams.msDeviceName.c_str() );
+		mpDevice = alcOpenDevice(NULL);
+	}
+
 	if(mpDevice == NULL)
 	{
 		LogMsg("",eOAL_LogVerbose_Low, eOAL_LogMsg_Error, "Error opening device\n" );
