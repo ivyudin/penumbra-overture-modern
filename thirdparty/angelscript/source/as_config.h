@@ -250,7 +250,9 @@
 	#define VIRTUAL_BASE_OFFSET(x) (*((asDWORD*)(&x)+3))
 	#define THISCALL_RETURN_SIMPLE_IN_MEMORY
 	#define THISCALL_PASS_OBJECT_POINTER_IN_ECX
-	#define vsnprintf(a, b, c, d) _vsnprintf(a, b, c, d)
+	#if !defined(_MSC_VER) || _MSC_VER < 1900
+		#define vsnprintf(a, b, c, d) _vsnprintf(a, b, c, d)
+	#endif
 	#define THISCALL_CALLEE_POPS_ARGUMENTS
 	#define COMPLEX_MASK (asOBJ_CLASS_CONSTRUCTOR | asOBJ_CLASS_DESTRUCTOR | asOBJ_CLASS_ASSIGNMENT)
 	#define STDCALL __stdcall
@@ -276,7 +278,9 @@
 	#define VIRTUAL_BASE_OFFSET(x) (*((asDWORD*)(&x)+3))
 	#define THISCALL_RETURN_SIMPLE_IN_MEMORY
 	#define THISCALL_PASS_OBJECT_POINTER_IN_ECX
-	#define vsnprintf(a, b, c, d) _vsnprintf(a, b, c, d)
+	#if !defined(_MSC_VER) || _MSC_VER < 1900
+		#define vsnprintf(a, b, c, d) _vsnprintf(a, b, c, d)
+	#endif
 	#define THISCALL_CALLEE_POPS_ARGUMENTS
 	#define COMPLEX_MASK (asOBJ_CLASS_CONSTRUCTOR | asOBJ_CLASS_DESTRUCTOR | asOBJ_CLASS_ASSIGNMENT)
 	#define AS_SIZEOF_BOOL 1
