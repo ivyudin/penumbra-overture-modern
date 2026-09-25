@@ -18,7 +18,6 @@
  */
 #ifdef WIN32
 #pragma comment(lib, "SDL.lib")
-#pragma comment(lib, "SDLmain.lib")
 #endif
 
 #include "impl/SDLGameSetup.h"

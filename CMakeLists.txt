@@ -78,7 +78,6 @@ target_link_directories(PenumbraOverture PRIVATE "${PENUMBRA_DEPS_DIR}/Libraries
 target_link_libraries(PenumbraOverture PRIVATE
     hpl1 oalwrapper angelscript
     "${PENUMBRA_DEPS_DIR}/Libraries/SDL.lib"
-    "${PENUMBRA_DEPS_DIR}/Libraries/SDLmain.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/SDL_image.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/SDL_ttf.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/newton.lib"
