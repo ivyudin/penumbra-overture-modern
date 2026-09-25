@@ -62,13 +62,15 @@ target_include_directories(angelscript
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/angelscript/include"
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/angelscript/source")
 
+target_include_directories(hpl1 BEFORE PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/angelscript/include")
 target_include_directories(hpl1 PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/engine/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/engine/include")
+target_include_directories(PenumbraOverture BEFORE PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/angelscript/include")
 target_include_directories(PenumbraOverture PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/engine/include"
-    "${CMAKE_CURRENT_SOURCE_DIR}/game"
-    "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/angelscript/include")
+    "${CMAKE_CURRENT_SOURCE_DIR}/game")
 
 # Legacy headers and sources use #pragma comment(lib, ...), so retain the SDK
 # search directory for their import libraries as well as explicit link inputs.
