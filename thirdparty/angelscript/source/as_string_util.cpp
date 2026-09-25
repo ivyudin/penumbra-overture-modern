@@ -50,7 +50,7 @@ int asStringFormat(char *string, size_t maxLength, const char *format, ...)
 	va_list args;
 	va_start(args, format);
 
-	int r = vsnprintf(string, maxLength, format, args);
+	int r = as_vsnprintf(string, maxLength, format, args);
 
 	va_end(args);
 

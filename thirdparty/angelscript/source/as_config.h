@@ -243,6 +243,12 @@
 
 #define VALUE_OF_BOOLEAN_TRUE  1
 
+#if defined(_MSC_VER) && !defined(__MWERKS__) && _MSC_VER >= 1900
+	#define as_vsnprintf _vsnprintf
+#else
+	#define as_vsnprintf vsnprintf
+#endif
+
 // Microsoft Visual C++
 #if defined(_MSC_VER) && !defined(__MWERKS__)
 	#define MULTI_BASE_OFFSET(x) (*((asDWORD*)(&x)+1))
