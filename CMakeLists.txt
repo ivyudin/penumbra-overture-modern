@@ -84,7 +84,6 @@ target_link_libraries(PenumbraOverture PRIVATE
     "${PENUMBRA_DEPS_DIR}/Libraries/newton.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/cg.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/cgGL.lib"
-    "${PENUMBRA_DEPS_DIR}/Libraries/glaux.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/OpenAL32.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/libogg.lib"
     "${PENUMBRA_DEPS_DIR}/Libraries/libtheora.lib"
