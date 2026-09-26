@@ -30,6 +30,7 @@ if(NOT EXISTS "${PENUMBRA_NEWTON_SDK_DIR}/app/sdk/Newton.h")
 endif()
 
 set(PENUMBRA_IMPORT_LIBS_DIR "" CACHE PATH "Directory containing import libraries generated from the player's DLLs")
+set(PENUMBRA_GAME_DIR "" CACHE PATH "Directory containing the player's legal Penumbra: Overture copy")
 foreach(import_library IN ITEMS SDL SDL_image SDL_ttf newton)
     if(NOT EXISTS "${PENUMBRA_IMPORT_LIBS_DIR}/${import_library}.lib")
         message(FATAL_ERROR "PENUMBRA_IMPORT_LIBS_DIR must contain ${import_library}.lib generated from the player's DLLs: ${PENUMBRA_IMPORT_LIBS_DIR}")
@@ -63,6 +64,18 @@ add_library(hpl1 STATIC ${HPL_SOURCES})
 add_library(angelscript STATIC ${ANGELSCRIPT_SOURCES})
 add_executable(PenumbraOverture WIN32 ${GAME_SOURCES})
 set_target_properties(PenumbraOverture PROPERTIES OUTPUT_NAME Penumbra)
+
+if(PENUMBRA_GAME_DIR)
+    set_target_properties(PenumbraOverture PROPERTIES
+        VS_DEBUGGER_WORKING_DIRECTORY "${PENUMBRA_GAME_DIR}")
+    add_custom_command(TARGET PenumbraOverture POST_BUILD
+        COMMAND "${CMAKE_COMMAND}"
+            "-DPENUMBRA_COPY_CONFIGURATION=$<CONFIG>"
+            "-DPENUMBRA_COPY_SOURCE=$<TARGET_FILE:PenumbraOverture>"
+            "-DPENUMBRA_COPY_DESTINATION=${PENUMBRA_GAME_DIR}/$<TARGET_FILE_NAME:PenumbraOverture>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CopyReleasePenumbra.cmake"
+        VERBATIM)
+endif()
 
 foreach(target IN ITEMS oalwrapper hpl1 PenumbraOverture)
     target_compile_definitions(${target} PRIVATE

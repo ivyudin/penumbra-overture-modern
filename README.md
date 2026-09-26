@@ -31,8 +31,13 @@ cmake -S C:\penumbra\work -B C:\penumbra\build\vs-win32 `
   -G "Visual Studio 18 2026" -A Win32 `
   "-DPENUMBRA_DEPS_DIR=C:\penumbra\deps\legacy-overlay" `
   "-DPENUMBRA_NEWTON_SDK_DIR=C:\penumbra\deps\newton-1.53" `
-  "-DPENUMBRA_IMPORT_LIBS_DIR=C:\penumbra\build\deps-libs"
+  "-DPENUMBRA_IMPORT_LIBS_DIR=C:\penumbra\build\deps-libs" `
+  "-DPENUMBRA_GAME_DIR=C:\penumbra\game"
 cmake --build C:\penumbra\build\vs-win32 --config Release
 ```
 
-Сборка создаёт исполняемый файл, но не поставляет DLL и игровые ассеты: для запуска по-прежнему нужна законная копия игры и её необходимые DLL.
+## Запуск
+
+DLL и игровые ассеты не входят в репозиторий: они берутся из законной копии Penumbra: Overture. Если при конфигурации задать `PENUMBRA_GAME_DIR` — каталог этой копии, — после успешной сборки `Release` CMake кладёт туда только `Penumbra.exe`. Запускайте его из этого каталога; Visual Studio использует ту же папку как рабочую при отладке.
+
+`PENUMBRA_GAME_DIR` необязателен. Без него исполняемый файл остаётся в каталоге сборки, а CMake ничего в каталог игры не копирует.
