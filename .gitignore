@@ -3,3 +3,14 @@ out/
 .vs/
 *.user
 .claude/
+
+# Local build and dependency artifacts.
+*.dll
+*.exe
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.obj
+*.def
+CMakeUserPresets.json
