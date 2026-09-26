@@ -134,6 +134,7 @@ public:
 		
 	int mlMaxSoundChannels;
     int mlStreamUpdateFreq;
+	int mlStreamBufferCount;
 	bool mbUseSoundHardware;
 	bool mbUseSoundThreading;
 	int mlMaxMonoChannelsHint;

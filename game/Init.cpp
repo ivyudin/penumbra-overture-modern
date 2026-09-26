@@ -380,6 +380,8 @@ bool cInit::Init(tString asCommandLine)
 	mbUseSoundHardware = mpConfig->GetBool("Sound","UseSoundHardware",false);
 	//mbForceGenericSoundDevice = mpConfig->GetBool("Sound", "ForceGeneric", false);
 	mlStreamUpdateFreq = mpConfig->GetInt("Sound","StreamUpdateFreq",10);
+	// 4 buffers ≈ 93 ms; 8 buffers ≈ 186 ms at 44.1 kHz stereo 16-bit PCM.
+	mlStreamBufferCount = mpConfig->GetInt("Sound", "StreamBufferCount", 8);
 	mbUseSoundThreading = mpConfig->GetBool("Sound","UseThreading",true);
 	//mbUseVoiceManagement = mpConfig->GetBool("Sound","UseVoiceManagement", true);
 	mlMaxMonoChannelsHint = mpConfig->GetInt("Sound","MaxMonoChannelsHint",0);
@@ -407,7 +409,7 @@ bool cInit::Init(tString asCommandLine)
 	Vars.AddInt("MaxMonoChannelsHint",mlMaxMonoChannelsHint);
 	Vars.AddInt("MaxStereoChannelsHint",mlMaxStereoChannelsHint);
 	Vars.AddInt("StreamBufferSize",mpConfig->GetInt("Sound", "StreamBufferSize", 64));
-	Vars.AddInt("StreamBufferCount",mpConfig->GetInt("Sound", "StreamBufferCount", 8));
+	Vars.AddInt("StreamBufferCount",mlStreamBufferCount);
 	Vars.AddString("DeviceName",mpConfig->GetString("Sound", "DeviceName", "NULL"));
 	Vars.AddString("WindowCaption", "Penumbra Loading...");
 
@@ -793,6 +795,7 @@ void cInit::Exit()
 	mpConfig->SetBool("Sound","UseSoundHardware", mbUseSoundHardware);
 	mpConfig->SetInt("Sound","MaxSoundChannels",mlMaxSoundChannels);
 	mpConfig->SetInt("Sound","StreamUpdateFreq",mlStreamUpdateFreq);
+	mpConfig->SetInt("Sound", "StreamBufferCount", mlStreamBufferCount);
 	mpConfig->SetBool("Sound","UseThreading",mbUseSoundThreading);
 	mpConfig->SetInt("Sound","MaxMonoChannelsHint",mlMaxMonoChannelsHint);
 	mpConfig->SetInt("Sound","MaxStereoChannelsHint",mlMaxStereoChannelsHint);

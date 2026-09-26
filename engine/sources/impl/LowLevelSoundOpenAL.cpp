@@ -246,6 +246,7 @@ namespace hpl {
 
 		#ifdef WIN32
 
+			// TODO: Treat OpenAL Soft as software; this saves UseSoundHardware=true for every device not named "Generic Software".
 			mbHardwareAcc = (strcmp(OAL_Info_GetDeviceName(),"Generic Software") != 0);
 
 			if (abUseHardware)
