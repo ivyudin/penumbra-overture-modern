@@ -1,6 +1,7 @@
 # Build local Win32 import libraries from DLLs in the player's copy: dumpbin /exports -> .def -> lib /def /machine:x86.
 # Run in a Developer PowerShell for Visual Studio with dumpbin.exe and lib.exe available:
-#   .\tools\make-import-libs.ps1 -DllDirectory C:\penumbra\build\run-work -OutputDirectory C:\penumbra\build\deps-libs
+#   .\tools\make-import-libs.ps1 -DllDirectory C:\penumbra\game -OutputDirectory C:\penumbra\build\deps-libs
+# Pass OutputDirectory to CMake as -DPENUMBRA_IMPORT_LIBS_DIR=C:\penumbra\build\deps-libs.
 # This script does not provide headers, SDLmain/AngelScript, or redistribution rights for DLLs.
 param(
     [Parameter(Mandatory = $true)]
