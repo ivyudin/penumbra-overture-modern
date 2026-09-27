@@ -21,8 +21,8 @@ if ($source.TrimEnd('\') -ieq $output.TrimEnd('\')) {
     throw 'Output directory must differ from the DLL directory.'
 }
 
-$dumpbin = (Get-Command dumpbin.exe -CommandType Application -ErrorAction Stop).Source
-$lib = (Get-Command lib.exe -CommandType Application -ErrorAction Stop).Source
+$dumpbin = (Get-Command dumpbin.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+$lib = (Get-Command lib.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 
 $dlls = @(Get-ChildItem -LiteralPath $source -Filter '*.dll' -File | Sort-Object Name)
@@ -46,7 +46,7 @@ foreach ($dll in $dlls) {
         $entries = New-Object System.Collections.Generic.List[string]
         $seenOrdinals = New-Object 'System.Collections.Generic.HashSet[int]'
         $seenNames = New-Object 'System.Collections.Generic.HashSet[string]'
-        $ordinalOnly = 0
+        $ordinalOnly = New-Object System.Collections.Generic.List[int]
         $possibleData = 0
         foreach ($line in $dumpLines) {
             $row = [regex]::Match([string]$line, '^\s*(\d+)\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]{8})(?:\s+(.+?))?\s*$')
@@ -58,28 +58,29 @@ foreach ($dll in $dlls) {
             }
 
             if ($tail -eq '' -or $tail -match '^\[NONAME\]') {
-                # Provide a local link name, but import by ordinal when the DLL has no export name.
-                $name = "Ordinal_$ordinal"
-                $entry = "$name @$ordinal NONAME"
-                $ordinalOnly++
-            } else {
-                $name = ($tail -split '\s+', 2)[0]
-                if ($name -notmatch '^[^\s=]+$') {
-                    throw "Cannot parse export name for ordinal $ordinal`: $tail"
-                }
-                $entry = "$name @$ordinal"
-                if ($tail -match '\[DATA\]' -or $tail -match '^\S+\s+DATA(?:\s|$)') {
-                    $entry += ' DATA'
-                } elseif ($name -match '^\?\?_7|^\?\?_R[0-4]|^\?[^?].*@@3') {
-                    # dumpbin /exports does not mark data in every DLL; MSVC mangling helps detect it.
-                    $entry += ' DATA'
-                    $possibleData++
-                }
+                $ordinalOnly.Add($ordinal)
+                continue
+            }
+
+            $name = ($tail -split '\s+', 2)[0]
+            if ($name -notmatch '^[^\s=]+$') {
+                throw "Cannot parse export name for ordinal $ordinal`: $tail"
+            }
+            $entry = $name
+            if ($tail -match '\[DATA\]' -or $tail -match '^\S+\s+DATA(?:\s|$)') {
+                $entry += ' DATA'
+            } elseif ($name -match '^\?\?_7|^\?\?_R[0-4]|^\?[^?].*@@3') {
+                # dumpbin /exports does not mark data in every DLL; MSVC mangling helps detect it.
+                $entry += ' DATA'
+                $possibleData++
             }
             if (-not $seenNames.Add($name)) {
                 throw "Duplicate export name $name in $($dll.Name)."
             }
             $entries.Add($entry)
+        }
+        if ($ordinalOnly.Count -ne 0) {
+            throw "DLL has ordinal-only exports ($($ordinalOnly -join ', ')); no import library was generated because they cannot be imported by name."
         }
         if ($entries.Count -eq 0) {
             throw 'dumpbin found no exports (or the output format was not recognized).'
@@ -91,7 +92,7 @@ foreach ($dll in $dlls) {
         if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $libPath)) {
             throw "lib /def did not create .lib (code $LASTEXITCODE): $($libLines -join ' ')"
         }
-        Write-Output "OK $($dll.Name): $($entries.Count) exports; ordinal-only: $ordinalOnly; possible DATA: $possibleData; $libPath"
+        Write-Output "OK $($dll.Name): $($entries.Count) exports; ordinal-only: $($ordinalOnly.Count); possible DATA: $possibleData; $libPath"
         $ok++
     } catch {
         Write-Warning "FAILED $($dll.Name): $_"
