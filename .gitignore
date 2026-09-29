@@ -5,6 +5,7 @@ out/
 .claude/
 
 # Local build and dependency artifacts.
+/deps/
 *.dll
 *.exe
 *.lib
@@ -13,4 +14,11 @@ out/
 *.ilk
 *.obj
 *.def
+*.suo
+*.idb
+*.VC.db
+*.VC.opendb
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
 CMakeUserPresets.json
